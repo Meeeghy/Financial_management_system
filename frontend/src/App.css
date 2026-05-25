@@ -1,0 +1,10 @@
+/* App-level styles — keep minimal, prefer Tailwind utilities *//* Global Dropdown Styles */
+select, select option {
+  background-color: #12121e;
+  color: #ffffff;
+}
+
+select:focus {
+  border-color: #1aff9c;
+  outline: none;
+}

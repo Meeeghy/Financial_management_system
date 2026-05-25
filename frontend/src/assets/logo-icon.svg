@@ -1,0 +1,22 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer ring -->
+  <circle cx="20" cy="20" r="18" stroke="#1aff9c" stroke-width="1.5" fill="#1aff9c" fill-opacity="0.06"/>
+  
+  <!-- Inner ring -->
+  <circle cx="20" cy="20" r="13" stroke="#1aff9c" stroke-width="1" stroke-opacity="0.35"/>
+  
+  <!-- Center symbol -->
+  <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" fill="#1aff9c" font-family="Syne, sans-serif" font-weight="800" font-size="16">$</text>
+  
+  <!-- Edge ticks -->
+  <line x1="20" y1="2" x2="20" y2="5" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="20" y1="35" x2="20" y2="38" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="2" y1="20" x2="5" y2="20" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="35" y1="20" x2="38" y2="20" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <!-- Diagonal ticks -->
+  <line x1="7.5" y1="7.5" x2="9.5" y2="9.5" stroke="#1aff9c" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/>
+  <line x1="30.5" y1="30.5" x2="32.5" y2="32.5" stroke="#1aff9c" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/>
+  <line x1="30.5" y1="7.5" x2="32.5" y2="9.5" stroke="#1aff9c" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/>
+  <line x1="7.5" y1="30.5" x2="9.5" y2="32.5" stroke="#1aff9c" stroke-opacity="0.25" stroke-width="1" stroke-linecap="round"/>
+</svg>
