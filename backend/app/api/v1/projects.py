@@ -75,17 +75,17 @@ async def list_projects(
         out_q = select(func.sum(Record.amount)).filter(Record.project_id == p.id, Record.type == RecordType.OUTGOING)
         mem_q = select(func.count(ProjectMembership.id)).filter(ProjectMembership.project_id == p.id)
         
-        inc = (await db.execute(inc_q)).scalar() or 0.0
-        out = (await db.execute(out_q)).scalar() or 0.0
+        inc = float((await db.execute(inc_q)).scalar() or 0.0)
+        out = float((await db.execute(out_q)).scalar() or 0.0)
         mem = (await db.execute(mem_q)).scalar() or 0
         
         items.append(ProjectListItem(
             id=p.id,
             name=p.name,
             status=p.status,
-            total_incoming=float(inc),
-            total_outgoing=float(out),
-            net_balance=float(inc - out),
+            total_incoming=inc,
+            total_outgoing=out,
+            net_balance=inc - out,
             member_count=mem
         ))
     return items
@@ -114,8 +114,19 @@ async def get_project(
     if project.status == ProjectStatus.LOCKED and not is_manager:
         raise HTTPException(status_code=403, detail="Project is locked")
         
+    # Get totals
+    inc_q = select(func.sum(Record.amount)).filter(Record.project_id == project.id, Record.type == RecordType.INCOMING)
+    out_q = select(func.sum(Record.amount)).filter(Record.project_id == project.id, Record.type == RecordType.OUTGOING)
+    
+    inc = float((await db.execute(inc_q)).scalar() or 0.0)
+    out = float((await db.execute(out_q)).scalar() or 0.0)
+
     # Return detail, hiding codes for non-managers
     res = ProjectDetail.model_validate(project)
+    res.total_incoming = inc
+    res.total_outgoing = out
+    res.net_balance = inc - out
+    
     if not is_manager:
         res.client_code_prefix = None
         res.worker_code_prefix = None
@@ -167,7 +178,7 @@ async def lock_project(
     await db.commit()
     
     # Broadcast
-    await manager.broadcast(str(project_id), {"event": "project_status_changed", "status": "locked"})
+    await manager.broadcast(str(project_id), {"type": "project_status_changed", "payload": {"status": "locked"}})
     
     return {"message": "Project locked"}
 
@@ -185,7 +196,7 @@ async def unlock_project(
     await db.commit()
     
     # Broadcast
-    await manager.broadcast(str(project_id), {"event": "project_status_changed", "status": "active"})
+    await manager.broadcast(str(project_id), {"type": "project_status_changed", "payload": {"status": "active"}})
     
     return {"message": "Project unlocked"}
 

@@ -124,13 +124,19 @@ async def create_record(
     
     # Broadcast
     await manager.broadcast(str(project_id), {
-        "event": "new_record",
-        "record": {
+        "type": "new_record",
+        "payload": {
             "id": str(new_record.id),
+            "project_id": str(new_record.project_id),
             "item_name": new_record.item_name,
             "amount": float(new_record.amount),
             "type": new_record.type,
-            "added_by_name": current_user.full_name
+            "notes": new_record.notes,
+            "date": str(new_record.date),
+            "receipt_url": new_record.receipt_url,
+            "added_by": str(new_record.added_by),
+            "added_by_name": current_user.full_name,
+            "added_at": new_record.added_at.isoformat() if new_record.added_at else None
         }
     })
     
@@ -167,7 +173,22 @@ async def update_record(
     await db.refresh(record)
     
     # Broadcast
-    await manager.broadcast(str(project_id), {"event": "record_updated"})
+    await manager.broadcast(str(project_id), {
+        "type": "record_updated",
+        "payload": {
+            "id": str(record.id),
+            "project_id": str(record.project_id),
+            "item_name": record.item_name,
+            "amount": float(record.amount),
+            "type": record.type,
+            "notes": record.notes,
+            "date": str(record.date),
+            "receipt_url": record.receipt_url,
+            "added_by": str(record.added_by),
+            "added_by_name": current_user.full_name,
+            "added_at": record.added_at.isoformat() if record.added_at else None
+        }
+    })
     
     res = RecordSchema.model_validate(record)
     res.added_by_name = current_user.full_name
@@ -198,8 +219,10 @@ async def delete_record(
     
     # Broadcast
     await manager.broadcast(str(project_id), {
-        "event": "record_deleted",
-        "record_id": str(record_id)
+        "type": "record_deleted",
+        "payload": {
+            "id": str(record_id)
+        }
     })
     
     return {"message": "Record deleted"}
@@ -242,5 +265,5 @@ async def upload_receipt(
             f.write(content)
         
         # In a real production app we'd use a proper URL. 
-        # For local dev, we assume port 8001.
-        return {"receipt_url": f"http://localhost:8001/uploads/{filename}"}
+        # For local dev, we assume port 8000.
+        return {"receipt_url": f"http://localhost:8000/uploads/{filename}"}

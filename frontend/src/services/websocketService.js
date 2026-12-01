@@ -29,7 +29,7 @@ class WebSocketService {
       this.disconnect();
     }
 
-    const wsUrl = `ws://localhost:8001/api/v1/ws/projects/${projectId}?token=${this.token}`;
+    const wsUrl = `ws://127.0.0.1:8000/api/v1/ws/projects/${projectId}?token=${this.token}`;
     
     try {
       this.socket = new WebSocket(wsUrl);

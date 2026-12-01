@@ -4,6 +4,7 @@ import { getMe, signOut } from '../services/auth';
 import * as projectService from '../services/projectService';
 import * as recordService from '../services/recordService';
 import wsService from '../services/websocketService';
+import ThemeToggle from '../components/ThemeToggle';
 import { 
   Globe, LogOut, TrendingUp, TrendingDown, 
   Plus, Lock, KeyRound, Wrench,
@@ -16,13 +17,13 @@ import {
 /* ───── COMPONENTS ───── */
 
 const StatCard = ({ title, value, icon: Icon, colorClass, tintClass }) => (
-  <div className="bg-[#12121e] border border-[#1e1e2e] p-6 rounded-3xl flex items-center gap-5 transition-all hover:border-[#1aff9c]/30 group shadow-lg">
+  <div className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-6 rounded-3xl flex items-center gap-5 transition-all hover:border-[var(--accent-green)]/30 group shadow-lg">
     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${tintClass} group-hover:scale-110 transition-transform shrink-0`}>
       <Icon className={`w-6 h-6 ${colorClass}`} />
     </div>
     <div>
-      <p className="text-text-secondary text-[10px] font-bold uppercase tracking-widest mb-1">{title}</p>
-      <p className="text-2xl font-black text-white">{value}</p>
+      <p className="text-[var(--text-secondary)] text-[10px] font-bold uppercase tracking-widest mb-1">{title}</p>
+      <p className="text-2xl font-black text-[var(--text-primary)]">{value}</p>
     </div>
   </div>
 );
@@ -31,14 +32,14 @@ const Modal = ({ isOpen, onClose, title, icon: Icon, children }) => {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[#0a0a0f]/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="bg-[#12121e] border border-[#1e1e2e] w-full max-w-lg rounded-3xl relative z-10 shadow-2xl overflow-hidden animate-in zoom-in duration-300">
-        <div className="flex items-center justify-between p-6 border-b border-white/5">
+      <div className="absolute inset-0 bg-[var(--modal-overlay)] backdrop-blur-sm" onClick={onClose} />
+      <div className="bg-[var(--bg-secondary)] border border-[var(--border-color)] w-full max-w-lg rounded-3xl relative z-10 shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+        <div className="flex items-center justify-between p-6 border-b border-[var(--border-color)]">
           <div className="flex items-center gap-3">
-            {Icon && <Icon className="w-5 h-5 text-[#1aff9c]" />}
-            <h3 className="text-xl font-bold text-white" style={{ fontFamily: 'Syne, sans-serif' }}>{title}</h3>
+            {Icon && <Icon className="w-5 h-5 text-[var(--accent-green)]" />}
+            <h3 className="text-xl font-bold text-[var(--text-primary)]" style={{ fontFamily: 'Syne, sans-serif' }}>{title}</h3>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full text-text-secondary hover:text-white transition-all">
+          <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -57,13 +58,13 @@ const Toast = ({ message, type, isVisible, onClose }) => {
   }, [isVisible, onClose]);
 
   const Icon = type === 'error' ? AlertCircle : CheckCircle;
-  const color = type === 'error' ? 'text-red-400' : 'text-[#1aff9c]';
+  const color = type === 'error' ? 'text-red-400' : 'text-[var(--accent-green)]';
 
   return (
     <div className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] transition-all duration-500 transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}`}>
-      <div className="bg-[#12121e] border border-[#1e1e2e] shadow-2xl rounded-full px-6 py-3 flex items-center gap-3">
+      <div className="bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-2xl rounded-full px-6 py-3 flex items-center gap-3">
         <Icon className={`w-5 h-5 ${color}`} />
-        <span className="text-white text-sm font-medium">{message}</span>
+        <span className="text-[var(--text-primary)] text-sm font-medium">{message}</span>
       </div>
     </div>
   );
@@ -308,9 +309,9 @@ export default function WorkerDashboard() {
 
   if (loading && !selectedProject && projects.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex flex-col items-center justify-center text-center">
-        <RefreshCw className="w-12 h-12 text-[#1aff9c] animate-spin mb-6" />
-        <p className="text-text-secondary font-bold tracking-widest uppercase text-xs animate-pulse">Initializing Portal...</p>
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center text-center">
+        <RefreshCw className="w-12 h-12 text-[var(--accent-green)] animate-spin mb-6" />
+        <p className="text-[var(--text-secondary)] font-bold tracking-widest uppercase text-xs animate-pulse">Initializing Portal...</p>
       </div>
     );
   }
@@ -318,24 +319,25 @@ export default function WorkerDashboard() {
   const filteredRecords = records.filter(r => r.type === activeTab);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white font-inter pb-20">
+    <div className="min-h-screen bg-background text-[var(--text-primary)] font-inter pb-20">
       
       {/* NAVBAR */}
-      <nav className="flex items-center justify-between px-6 md:px-10 py-5 bg-[#0a0a0f]/80 backdrop-blur-md sticky top-0 z-50 border-b border-white/5">
+      <nav className="flex items-center justify-between px-6 md:px-10 py-5 bg-[var(--nav-bg)] backdrop-blur-md sticky top-0 z-50 border-b border-[var(--border-color)]">
         <Link to="/" className="flex items-center group">
           <img src="/src/assets/logo.svg" alt="FinanceTracker" className="h-9 w-auto" style={{ overflow: 'visible', width: 'auto' }} />
         </Link>
         <div className="flex items-center gap-6">
-          <button className="flex items-center gap-2 text-text-secondary hover:text-white transition-all text-sm font-medium">
+          <button className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all text-sm font-medium">
             <Globe className="w-4 h-4" />
             <span>EN</span>
           </button>
-          <div className="flex items-center gap-3 pl-6 border-l border-white/10">
+          <ThemeToggle />
+          <div className="flex items-center gap-3 pl-6 border-l border-[var(--border-color)]">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-bold text-white">{user?.full_name || 'Worker'}</p>
-              <p className="text-[10px] text-text-secondary uppercase tracking-widest">WORKER PORTAL</p>
+              <p className="text-sm font-bold text-[var(--text-primary)]">{user?.full_name || 'Worker'}</p>
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest">WORKER PORTAL</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-[#1aff9c] text-[#0a0a0f] flex items-center justify-center font-bold text-sm shadow-lg shadow-[#1aff9c]/20">
+            <div className="w-10 h-10 rounded-full bg-[var(--accent-green)] text-[#0a0a0f] flex items-center justify-center font-bold text-sm shadow-lg shadow-[var(--accent-green)]/20">
               {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'W'}
             </div>
             <button 
@@ -357,7 +359,7 @@ export default function WorkerDashboard() {
             
             {/* Stats Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard title="Joined Workspaces" value={totals.projects} icon={Briefcase} colorClass="text-blue-400" tintClass="bg-blue-400/10" />
+              <StatCard title="Joined Workspaces" value={totals.projects} icon={Briefcase} colorClass="text-[var(--accent-blue)]" tintClass="bg-[var(--accent-blue-bg)]" />
             </div>
 
             {/* Toolbar */}
@@ -365,23 +367,23 @@ export default function WorkerDashboard() {
               <div className="flex items-center gap-6 flex-1">
                 <h2 className="text-3xl font-bold" style={{ fontFamily: 'Syne, sans-serif' }}>My Workspaces</h2>
                 <div className="relative flex-1 max-w-md hidden sm:block">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
                   <input 
                     type="text" 
                     placeholder="Search workspaces..." 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-[#12121e] border border-[#1e1e2e] rounded-2xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[#1aff9c]/50 transition-all text-white"
+                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-3 pl-11 pr-4 text-sm outline-none focus:border-[var(--accent-green)]/50 transition-all text-[var(--text-primary)]"
                   />
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <div className="flex bg-[#12121e] p-1 rounded-xl border border-[#1e1e2e]">
+                <div className="flex bg-[var(--bg-secondary)] p-1 rounded-xl border border-[var(--border-color)]">
                   {['all', 'active', 'locked'].map(status => (
                     <button 
                       key={status}
                       onClick={() => setStatusFilter(status)}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${statusFilter === status ? 'bg-white/10 text-white' : 'text-text-secondary hover:text-white'}`}
+                      className={`px-4 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${statusFilter === status ? 'bg-white/10 text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                     >
                       {status}
                     </button>
@@ -389,7 +391,7 @@ export default function WorkerDashboard() {
                 </div>
                 <button 
                   onClick={() => setIsJoinModalOpen(true)}
-                  className="bg-[#1aff9c] text-[#0a0a0f] px-6 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-[#1aff9c]/20 hover:scale-[1.03] transition-all flex items-center gap-2"
+                  className="bg-[var(--accent-green)] text-background px-6 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-[var(--accent-green)]/20 hover:scale-[1.03] transition-all flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Join Workspace
@@ -404,11 +406,11 @@ export default function WorkerDashboard() {
                   <div 
                     key={project.id} 
                     onClick={() => openProject(project)}
-                    className="bg-[#12121e] border border-[#1e1e2e] p-8 rounded-[32px] hover:border-[#1aff9c]/30 cursor-pointer transition-all group relative overflow-hidden shadow-lg"
+                    className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-8 rounded-[32px] hover:border-[var(--accent-green)]/30 cursor-pointer transition-all group relative overflow-hidden shadow-lg"
                   >
                     <div className="flex justify-between items-start mb-6">
-                      <h3 className="text-2xl font-bold group-hover:text-[#1aff9c] transition-colors" style={{ fontFamily: 'Syne, sans-serif' }}>{project.name}</h3>
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${project.status === 'active' ? 'bg-[#1aff9c]/10 text-[#1aff9c] border-[#1aff9c]/20' : 'bg-[#EF9F27]/10 text-[#EF9F27] border-[#EF9F27]/20'}`}>
+                      <h3 className="text-2xl font-bold group-hover:text-[var(--accent-green)] transition-colors" style={{ fontFamily: 'Syne, sans-serif' }}>{project.name}</h3>
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${project.status === 'active' ? 'bg-[var(--accent-green-bg)] text-[var(--accent-green)] border-[var(--accent-green)]/20' : 'bg-[var(--accent-orange-bg)] text-[var(--accent-orange)] border-[var(--accent-orange)]/20'}`}>
                         {project.status === 'active' ? '● ACTIVE' : '🔒 LOCKED'}
                       </span>
                     </div>
@@ -419,28 +421,28 @@ export default function WorkerDashboard() {
                           <TrendingUp className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="text-[10px] text-text-secondary uppercase font-bold tracking-widest">Incoming</p>
-                          <p className="text-lg font-bold text-white">${(project.total_incoming || 0).toLocaleString()}</p>
+                          <p className="text-[10px] text-[var(--text-secondary)] uppercase font-bold tracking-widest">Incoming</p>
+                          <p className="text-lg font-bold text-[var(--text-primary)]">${(project.total_incoming || 0).toLocaleString()}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#EF9F27]/10 flex items-center justify-center text-[#EF9F27] shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[var(--accent-orange-bg)] flex items-center justify-center text-[var(--accent-orange)] shrink-0">
                           <TrendingDown className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="text-[10px] text-text-secondary uppercase font-bold tracking-widest">Outgoing</p>
-                          <p className="text-lg font-bold text-white">${(project.total_outgoing || 0).toLocaleString()}</p>
+                          <p className="text-[10px] text-[var(--text-secondary)] uppercase font-bold tracking-widest">Outgoing</p>
+                          <p className="text-lg font-bold text-[var(--text-primary)]">${(project.total_outgoing || 0).toLocaleString()}</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 border-t border-white/5">
-                      <div className="flex items-center gap-2 text-text-secondary">
+                    <div className="flex items-center justify-between pt-6 border-t border-[var(--border-color)]">
+                      <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                         <Briefcase className="w-4 h-4" />
                         <span className="text-xs font-semibold">{project.member_count || 0} Members</span>
                       </div>
-                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[#1aff9c]/10 transition-colors">
-                        <ArrowRight className="w-4 h-4 text-text-secondary group-hover:text-[#1aff9c] transition-colors" />
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[var(--accent-green)]/10 transition-colors">
+                        <ArrowRight className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--accent-green)] transition-colors" />
                       </div>
                     </div>
                   </div>
@@ -448,10 +450,10 @@ export default function WorkerDashboard() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-24 text-center">
-                <p className="text-text-secondary font-bold uppercase tracking-widest text-sm mb-6">You haven't joined any workspaces yet</p>
+                <p className="text-[var(--text-secondary)] font-bold uppercase tracking-widest text-sm mb-6">You haven't joined any workspaces yet</p>
                 <button 
                   onClick={() => setIsJoinModalOpen(true)}
-                  className="bg-[#1aff9c] text-[#0a0a0f] px-10 py-4 rounded-2xl font-black text-sm shadow-xl shadow-[#1aff9c]/20 hover:scale-[1.03] transition-all"
+                  className="bg-[var(--accent-green)] text-background px-10 py-4 rounded-2xl font-black text-sm shadow-xl shadow-[var(--accent-green)]/20 hover:scale-[1.03] transition-all"
                 >
                   Join a Workspace
                 </button>
@@ -466,7 +468,7 @@ export default function WorkerDashboard() {
             <div>
               <button 
                 onClick={() => setSelectedProject(null)}
-                className="flex items-center gap-2 text-text-secondary hover:text-white transition-all mb-6 text-sm font-semibold"
+                className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all mb-6 text-sm font-semibold"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Workspaces
@@ -475,20 +477,20 @@ export default function WorkerDashboard() {
                 <h1 className="text-4xl md:text-5xl font-black tracking-tight" style={{ fontFamily: 'Syne, sans-serif' }}>
                   {selectedProject.name}
                 </h1>
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${selectedProject.status === 'active' ? 'bg-[#1aff9c]/10 text-[#1aff9c] border-[#1aff9c]/20' : 'bg-[#EF9F27]/10 text-[#EF9F27] border-[#EF9F27]/20'}`}>
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${selectedProject.status === 'active' ? 'bg-[var(--accent-green-bg)] text-[var(--accent-green)] border-[var(--accent-green)]/20' : 'bg-[var(--accent-orange-bg)] text-[var(--accent-orange)] border-[var(--accent-orange)]/20'}`}>
                   {selectedProject.status === 'active' ? '● ACTIVE' : '🔒 LOCKED'}
                 </span>
               </div>
             </div>
 
             {/* Info Banner */}
-            <div className="bg-[#12121e] border-l-4 border-[#1aff9c] border-y border-r border-[#1e1e2e] p-6 rounded-2xl flex items-center gap-5 shadow-lg">
-               <div className="w-12 h-12 rounded-xl bg-[#EF9F27]/10 flex items-center justify-center text-[#EF9F27] shrink-0">
+            <div className="bg-[var(--bg-secondary)] border-l-4 border-[var(--accent-green)] border-y border-r border-[var(--border-color)] p-6 rounded-2xl flex items-center gap-5 shadow-lg">
+               <div className="w-12 h-12 rounded-xl bg-[var(--accent-orange-bg)] flex items-center justify-center text-[var(--accent-orange)] shrink-0">
                   <Wrench className="w-6 h-6" />
                </div>
                <div>
-                  <p className="text-lg font-bold text-white mb-0.5" style={{ fontFamily: 'Syne, sans-serif' }}>Worker View</p>
-                  <p className="text-text-secondary text-sm font-medium">You can add records and edit entries within a 24-hour window.</p>
+                  <p className="text-lg font-bold text-[var(--text-primary)] mb-0.5" style={{ fontFamily: 'Syne, sans-serif' }}>Worker View</p>
+                  <p className="text-[var(--text-secondary)] text-sm font-medium">You can add records and edit entries within a 24-hour window.</p>
                </div>
             </div>
 
@@ -497,59 +499,59 @@ export default function WorkerDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div 
                   onClick={() => { setActiveTab('incoming'); setShowAddModal(true); }}
-                  className="bg-[#12121e] border border-[#1e1e2e] p-8 rounded-[32px] group hover:border-[#1aff9c]/40 cursor-pointer transition-all relative overflow-hidden shadow-lg"
+                  className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-8 rounded-[32px] group hover:border-[var(--accent-green)]/40 cursor-pointer transition-all relative overflow-hidden shadow-lg"
                 >
                   <div className="flex items-center gap-6 relative z-10">
                     <div className="w-14 h-14 rounded-2xl bg-green-500/10 flex items-center justify-center text-green-400 group-hover:scale-110 transition-transform shrink-0">
                       <TrendingUp className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-bold text-[#1aff9c] mb-1" style={{ fontFamily: 'Syne, sans-serif' }}>+ Add Incoming</h3>
-                      <p className="text-text-secondary text-sm font-medium">Record money received</p>
+                      <h3 className="text-2xl font-bold text-[var(--accent-green)] mb-1" style={{ fontFamily: 'Syne, sans-serif' }}>+ Add Incoming</h3>
+                      <p className="text-[var(--text-secondary)] text-sm font-medium">Record money received</p>
                     </div>
                   </div>
                 </div>
 
                 <div 
                   onClick={() => { setActiveTab('outgoing'); setShowAddModal(true); }}
-                  className="bg-[#12121e] border border-[#1e1e2e] p-8 rounded-[32px] group hover:border-[#EF9F27]/40 cursor-pointer transition-all relative overflow-hidden shadow-lg"
+                  className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-8 rounded-[32px] group hover:border-[var(--accent-orange)]/40 cursor-pointer transition-all relative overflow-hidden shadow-lg"
                 >
                   <div className="flex items-center gap-6 relative z-10">
-                    <div className="w-14 h-14 rounded-2xl bg-[#EF9F27]/10 flex items-center justify-center text-[#EF9F27] group-hover:scale-110 transition-transform shrink-0">
+                    <div className="w-14 h-14 rounded-2xl bg-[var(--accent-orange-bg)] flex items-center justify-center text-[var(--accent-orange)] group-hover:scale-110 transition-transform shrink-0">
                       <TrendingDown className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-bold text-[#EF9F27] mb-1" style={{ fontFamily: 'Syne, sans-serif' }}>+ Add Outgoing</h3>
-                      <p className="text-text-secondary text-sm font-medium">Record money spent</p>
+                      <h3 className="text-2xl font-bold text-[var(--accent-orange)] mb-1" style={{ fontFamily: 'Syne, sans-serif' }}>+ Add Outgoing</h3>
+                      <p className="text-[var(--text-secondary)] text-sm font-medium">Record money spent</p>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="bg-[#EF9F27]/10 border border-[#EF9F27]/20 p-6 rounded-2xl flex items-center gap-5 shadow-lg">
-                <div className="w-12 h-12 rounded-xl bg-[#EF9F27]/20 flex items-center justify-center text-[#EF9F27] shrink-0">
+              <div className="bg-[var(--accent-orange-bg)] border border-[var(--accent-orange)]/20 p-6 rounded-2xl flex items-center gap-5 shadow-lg">
+                <div className="w-12 h-12 rounded-xl bg-[var(--accent-orange-bg)] flex items-center justify-center text-[var(--accent-orange)] shrink-0">
                   <Lock className="w-6 h-6" />
                 </div>
-                <p className="text-lg font-bold text-[#EF9F27]" style={{ fontFamily: 'Syne, sans-serif' }}>🔒 This project is locked. You cannot add new records.</p>
+                <p className="text-lg font-bold text-[var(--accent-orange)]" style={{ fontFamily: 'Syne, sans-serif' }}>🔒 This project is locked. You cannot add new records.</p>
               </div>
             )}
 
             {/* Records Section */}
-            <div className="bg-[#12121e] border border-[#1e1e2e] rounded-[32px] overflow-hidden shadow-2xl">
-              <div className="flex border-b border-white/5">
+            <div className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[32px] overflow-hidden shadow-2xl">
+              <div className="flex border-b border-[var(--border-color)]">
                 <button 
                   onClick={() => setActiveTab('incoming')}
-                  className={`flex-1 py-6 text-xs font-black uppercase tracking-[0.2em] relative transition-all ${activeTab === 'incoming' ? 'text-white' : 'text-text-secondary hover:text-white'}`}
+                  className={`flex-1 py-6 text-xs font-black uppercase tracking-[0.2em] relative transition-all ${activeTab === 'incoming' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   Incoming Records
-                  {activeTab === 'incoming' && <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-[#1aff9c] rounded-t-full" />}
+                  {activeTab === 'incoming' && <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-[var(--accent-green)] rounded-t-full" />}
                 </button>
                 <button 
                   onClick={() => setActiveTab('outgoing')}
-                  className={`flex-1 py-6 text-xs font-black uppercase tracking-[0.2em] relative transition-all ${activeTab === 'outgoing' ? 'text-white' : 'text-text-secondary hover:text-white'}`}
+                  className={`flex-1 py-6 text-xs font-black uppercase tracking-[0.2em] relative transition-all ${activeTab === 'outgoing' ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
                 >
                   Outgoing Records
-                  {activeTab === 'outgoing' && <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-[#EF9F27] rounded-t-full" />}
+                  {activeTab === 'outgoing' && <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-[var(--accent-orange)] rounded-t-full" />}
                 </button>
               </div>
 
@@ -560,41 +562,41 @@ export default function WorkerDashboard() {
                     const isEditable = countdown && selectedProject.status === 'active';
                     
                     return (
-                      <div key={record.id} className="bg-[#0a0a0f] border border-[#1e1e2e] p-6 rounded-2xl flex items-center justify-between group hover:border-white/10 transition-all shadow-md">
+                      <div key={record.id} className="bg-[var(--bg-primary)] border border-[var(--border-color)] p-6 rounded-2xl flex items-center justify-between group hover:border-white/10 transition-all shadow-md">
                         <div className="flex items-center gap-5">
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${record.type === 'incoming' ? 'bg-[#1aff9c]/10 text-[#1aff9c]' : 'bg-[#EF9F27]/10 text-[#EF9F27]'}`}>
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${record.type === 'incoming' ? 'bg-[var(--accent-green-bg)] text-[var(--accent-green)]' : 'bg-[var(--accent-orange-bg)] text-[var(--accent-orange)]'}`}>
                             {record.type === 'incoming' ? <ArrowUpRight className="w-6 h-6" /> : <ArrowDownLeft className="w-6 h-6" />}
                           </div>
                           <div>
-                            <p className="text-lg font-bold text-white mb-1 tracking-tight">{record.item_name}</p>
-                            <p className="text-text-secondary text-sm mb-2">{record.notes || 'No description'}</p>
+                            <p className="text-lg font-bold text-[var(--text-primary)] mb-1 tracking-tight">{record.item_name}</p>
+                            <p className="text-[var(--text-secondary)] text-sm mb-2">{record.notes || 'No description'}</p>
                             {countdown ? (
-                              <p className="text-[#1aff9c] text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5">
+                              <p className="text-[var(--accent-green)] text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5">
                                 <Clock className="w-3 h-3" />
                                 {countdown}
                               </p>
                             ) : (
-                              <span className="bg-white/5 text-text-secondary text-[9px] font-black px-2.5 py-1 rounded uppercase tracking-widest border border-white/5">Submitted</span>
+                              <span className="bg-white/5 text-[var(--text-secondary)] text-[9px] font-black px-2.5 py-1 rounded uppercase tracking-widest border border-[var(--border-color)]">Submitted</span>
                             )}
                           </div>
                         </div>
                         <div className="flex items-center gap-6">
-                          <p className={`text-2xl font-black ${record.type === 'incoming' ? 'text-[#1aff9c]' : 'text-[#EF9F27]'}`}>
+                          <p className={`text-2xl font-black ${record.type === 'incoming' ? 'text-[var(--accent-green)]' : 'text-[var(--accent-orange)]'}`}>
                             {record.type === 'incoming' ? '+' : '-'}${record.amount.toLocaleString()}
                           </p>
                           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             {isEditable && (
                               <>
-                                <button onClick={() => openEdit(record)} className="p-2.5 bg-white/5 hover:bg-[#1aff9c]/10 rounded-xl text-text-secondary hover:text-[#1aff9c] transition-all" title="Edit Record">
+                                <button onClick={() => openEdit(record)} className="p-2.5 bg-white/5 hover:bg-[var(--accent-green-bg)] rounded-xl text-[var(--text-secondary)] hover:text-[var(--accent-green)] transition-all" title="Edit Record">
                                   <Pencil className="w-4 h-4" />
                                 </button>
-                                <button onClick={() => handleDeleteRecord(record.id)} className="p-2.5 bg-white/5 hover:bg-red-500/10 rounded-xl text-text-secondary hover:text-red-400 transition-all" title="Delete Record">
+                                <button onClick={() => handleDeleteRecord(record.id)} className="p-2.5 bg-white/5 hover:bg-red-500/10 rounded-xl text-[var(--text-secondary)] hover:text-red-400 transition-all" title="Delete Record">
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               </>
                             )}
                             {record.receipt_url && (
-                              <a href={record.receipt_url} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-white/5 hover:bg-blue-500/10 rounded-xl text-text-secondary hover:text-blue-400 transition-all" title="View Receipt">
+                              <a href={record.receipt_url} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-white/5 hover:bg-blue-500/10 rounded-xl text-[var(--text-secondary)] hover:text-blue-400 transition-all" title="View Receipt">
                                 <Paperclip className="w-4 h-4" />
                               </a>
                             )}
@@ -606,9 +608,9 @@ export default function WorkerDashboard() {
                 ) : (
                   <div className="flex flex-col items-center justify-center py-24 opacity-40">
                     <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
-                      <Briefcase className="w-10 h-10 text-text-secondary" />
+                      <Briefcase className="w-10 h-10 text-[var(--text-secondary)]" />
                     </div>
-                    <p className="text-text-secondary font-black text-xs uppercase tracking-widest">No records yet</p>
+                    <p className="text-[var(--text-secondary)] font-black text-xs uppercase tracking-widest">No records yet</p>
                   </div>
                 )}
               </div>
@@ -626,29 +628,29 @@ export default function WorkerDashboard() {
       >
         <div className="space-y-6">
           <div>
-            <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Item Name</label>
+            <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Item Name</label>
             <input 
               type="text" 
               placeholder="e.g. Concrete mix, Monthly Salary..."
               value={newRecordData.item_name}
               onChange={(e) => setNewRecordData({ ...newRecordData, item_name: e.target.value })}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 px-6 text-white outline-none focus:border-[#1aff9c]/40 transition-all font-medium" 
+              className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 px-6 text-[var(--text-primary)] outline-none focus:border-[var(--accent-green)]/40 transition-all font-medium" 
             />
           </div>
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Amount ($)</label>
+              <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Amount ($)</label>
               <input 
                 type="number" 
                 placeholder="0.00"
                 value={newRecordData.amount}
                 onChange={(e) => setNewRecordData({ ...newRecordData, amount: e.target.value })}
-                className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 px-6 text-white outline-none focus:border-[#1aff9c]/40 transition-all font-bold text-lg" 
+                className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 px-6 text-[var(--text-primary)] outline-none focus:border-[var(--accent-green)]/40 transition-all font-bold text-lg" 
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Upload Receipt</label>
-              <label className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 px-6 flex items-center justify-center gap-2 cursor-pointer hover:bg-white/5 transition-all text-text-secondary hover:text-white">
+              <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Upload Receipt</label>
+              <label className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 px-6 flex items-center justify-center gap-2 cursor-pointer hover:bg-white/5 transition-all text-[var(--text-secondary)] hover:text-white">
                 <Upload className="w-4 h-4" />
                 <span className="text-xs font-bold truncate max-w-[120px]">{newRecordData.receipt_file ? newRecordData.receipt_file.name : 'Upload'}</span>
                 <input 
@@ -660,35 +662,35 @@ export default function WorkerDashboard() {
             </div>
           </div>
           <div className="opacity-50 pointer-events-none">
-            <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Date (Today)</label>
+            <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Date (Today)</label>
             <input 
               type="text" 
               disabled 
               value={new Date().toLocaleDateString()}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 px-6 text-text-secondary outline-none font-medium" 
+              className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 px-6 text-[var(--text-secondary)] outline-none font-medium" 
             />
           </div>
           <div>
-            <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Notes</label>
+            <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Notes</label>
             <textarea 
               rows="3"
               placeholder="Any extra details..."
               value={newRecordData.notes}
               onChange={(e) => setNewRecordData({ ...newRecordData, notes: e.target.value })}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 px-6 text-white outline-none focus:border-[#1aff9c]/40 transition-all font-medium resize-none"
+              className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 px-6 text-[var(--text-primary)] outline-none focus:border-[var(--accent-green)]/40 transition-all font-medium resize-none"
             />
           </div>
           <div className="flex gap-4">
             <button 
               onClick={() => { setShowAddModal(false); setIsEditing(null); }}
-              className="flex-1 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-text-secondary hover:text-white bg-white/5 transition-all"
+              className="flex-1 py-4 rounded-2xl font-black text-xs uppercase tracking-widest text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-white/5 transition-all"
             >
               Cancel
             </button>
             <button 
               onClick={handleAddRecord}
               disabled={isSubmitting}
-              className={`flex-[2] py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl flex items-center justify-center gap-3 ${activeTab === 'incoming' ? 'bg-[#1aff9c] text-[#0a0a0f] shadow-[#1aff9c]/20 hover:bg-[#1aff9c]/90' : 'bg-[#EF9F27] text-[#0a0a0f] shadow-[#EF9F27]/20 hover:bg-[#EF9F27]/90'}`}
+              className={`flex-[2] py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl flex items-center justify-center gap-3 ${activeTab === 'incoming' ? 'bg-[var(--accent-green)] text-[#0a0a0f] shadow-[var(--accent-green)]/20 hover:bg-[var(--accent-green)]/90' : 'bg-[var(--accent-orange)] text-[#0a0a0f] shadow-[var(--accent-orange)]/20 hover:bg-[var(--accent-orange)]/90'}`}
             >
               {isSubmitting ? <RefreshCw className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
               {isEditing ? 'Save Changes' : `Save Record`}
@@ -705,15 +707,15 @@ export default function WorkerDashboard() {
       >
         <div className="space-y-6">
           <div>
-            <label className="block text-[10px] font-black text-text-secondary uppercase tracking-[0.2em] mb-3">Enter access code from your manager</label>
+            <label className="block text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-[0.2em] mb-3">Enter access code from your manager</label>
             <div className="relative group">
-              <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary group-focus-within:text-[#1aff9c] transition-all" />
+              <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-secondary)] group-focus-within:text-[var(--accent-green)] transition-all" />
               <input 
                 type="text" 
                 placeholder="e.g. WRK-4821" 
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-                className="w-full bg-[#0a0a0f] border border-[#1e1e2e] rounded-2xl py-4 pl-14 pr-6 text-white outline-none focus:border-[#1aff9c]/40 transition-all font-mono tracking-widest" 
+                className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-2xl py-4 pl-14 pr-6 text-[var(--text-primary)] outline-none focus:border-[var(--accent-green)]/40 transition-all font-mono tracking-widest" 
               />
             </div>
           </div>
@@ -726,7 +728,7 @@ export default function WorkerDashboard() {
           <button 
             onClick={handleJoinProject}
             disabled={isSubmitting}
-            className="w-full bg-[#1aff9c] text-[#0a0a0f] py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-[#1aff9c]/20 disabled:opacity-50"
+            className="w-full bg-[var(--accent-green)] text-[#0a0a0f] py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-[var(--accent-green)]/20 disabled:opacity-50"
           >
             {isSubmitting ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
             Join Workspace

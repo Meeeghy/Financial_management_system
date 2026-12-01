@@ -6,7 +6,7 @@ import apiClient from './api';
 
 export const getProjects = () => apiClient.get('/projects');
 
-export const getProject = (id) => apiClient.get(`/projects/${id}`);
+export const getProject = (id, params = {}) => apiClient.get(`/projects/${id}`, { params });
 
 export const createProject = (data) => apiClient.post('/projects', data);
 

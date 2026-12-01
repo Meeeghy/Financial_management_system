@@ -42,3 +42,6 @@ class ProjectDetail(Project):
     # Codes hidden for non-managers in logic
     client_code_prefix: Optional[str] = None
     worker_code_prefix: Optional[str] = None
+    total_incoming: float = 0.0
+    total_outgoing: float = 0.0
+    net_balance: float = 0.0

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, UserPlus, User, Eye, Wrench, ChevronLeft, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 import { signUp } from '../services/auth';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function SignUp() {
   const [step, setStep] = useState(1);
@@ -27,7 +28,7 @@ export default function SignUp() {
   
   // Dynamic Role Theme Color
   const roleColor = currentRoleData ? currentRoleData.color : '#333';
-  const buttonTextColor = selectedRole === 'manager' ? '#06200f' : '#fff';
+  const buttonTextColor = selectedRole === 'manager' ? '#06200f' : '#ffffff';
 
   const handleRoleSelect = (roleId) => setSelectedRole(roleId);
 
@@ -82,12 +83,13 @@ export default function SignUp() {
   const CurrentRoleIcon = currentRoleData ? currentRoleData.icon : null;
 
   return (
-    <div className="min-h-screen bg-background text-white flex flex-col relative overflow-hidden font-inter">
+    <div className="min-h-screen bg-background text-[var(--text-primary)] flex flex-col relative overflow-hidden font-inter">
       {/* Navbar */}
       <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 py-5">
         <Link to="/" className="flex items-center">
           <img src="/src/assets/logo.svg" alt="Finance Tracker" className="h-10 w-auto" style={{ overflow: 'visible', width: 'auto' }} />
         </Link>
+        <ThemeToggle />
       </nav>
 
       {/* Dynamic background radial glow */}
@@ -101,13 +103,13 @@ export default function SignUp() {
         {/* Back to home */}
         <Link
           to="/"
-          className="absolute top-0 left-6 flex items-center gap-2 text-[#8888a0] hover:text-white text-sm transition-colors duration-200"
+          className="absolute top-0 left-6 flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm transition-colors duration-200"
         >
           <ChevronLeft className="w-4 h-4" />
           Back
         </Link>
 
-        <div className="w-full max-w-2xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden relative">
+        <div className="w-full max-w-2xl bg-[var(--bg-secondary)] backdrop-blur-xl border border-[var(--border-color)] rounded-3xl shadow-2xl overflow-hidden relative">
           <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"></div>
 
           {/* ── STEP 1: ROLE SELECTION ── */}
@@ -126,7 +128,7 @@ export default function SignUp() {
               <h1 className="text-4xl font-bold mb-2 text-center" style={{ fontFamily: 'Syne, sans-serif' }}>
                 Create your account
               </h1>
-              <p className="text-text-secondary">Choose your role to get started</p>
+              <p className="text-[var(--text-secondary)]">Choose your role to get started</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -137,8 +139,8 @@ export default function SignUp() {
                   <button
                     key={role.id}
                     onClick={() => handleRoleSelect(role.id)}
-                    className={`flex flex-col items-center justify-center p-8 rounded-2xl border bg-white/5 transition-all duration-300 group
-                      ${isSelected ? 'scale-105' : 'border-white/10 hover:border-white/30'}
+                    className={`flex flex-col items-center justify-center p-8 rounded-2xl border bg-[var(--input-bg)] transition-all duration-300 group cursor-pointer
+                      ${isSelected ? 'scale-105' : 'border-[var(--border-color)] hover:border-[var(--text-secondary)]'}
                     `}
                     style={{
                       borderColor: isSelected ? role.color : '',
@@ -150,12 +152,12 @@ export default function SignUp() {
                       <RoleIcon 
                         size={48} 
                         className="transition-colors duration-300"
-                        style={{ color: isSelected ? role.color : 'rgba(255,255,255,0.4)' }} 
+                        style={{ color: isSelected ? role.color : 'var(--text-muted)' }} 
                       />
                     </div>
                     <span 
                       className="font-bold tracking-widest text-sm transition-colors duration-300"
-                      style={{ color: isSelected ? role.color : 'rgba(255,255,255,0.4)' }}
+                      style={{ color: isSelected ? role.color : 'var(--text-muted)' }}
                     >
                       {role.label}
                     </span>
@@ -167,7 +169,7 @@ export default function SignUp() {
             <button
               onClick={handleContinue}
               disabled={!selectedRole}
-              className="w-full py-4 rounded-2xl font-bold transition-all duration-500 flex items-center justify-center space-x-2"
+              className="w-full py-4 rounded-2xl font-bold transition-all duration-500 flex items-center justify-center space-x-2 cursor-pointer"
               style={{ 
                 backgroundColor: roleColor,
                 color: selectedRole ? buttonTextColor : 'rgba(255,255,255,0.2)',
@@ -186,7 +188,7 @@ export default function SignUp() {
             <div className="relative mb-10">
               <button 
                 onClick={handleBack}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-full transition-all"
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-full transition-all cursor-pointer"
                 style={{ color: roleColor }}
               >
                 <ChevronLeft className="w-6 h-6" />
@@ -202,7 +204,7 @@ export default function SignUp() {
                     </>
                   )}
                 </div>
-                <p className="text-text-secondary text-sm">Please fill in your details to join</p>
+                <p className="text-[var(--text-secondary)] text-sm">Please fill in your details to join</p>
               </div>
             </div>
 
@@ -216,39 +218,39 @@ export default function SignUp() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-text-secondary uppercase tracking-widest ml-1">Full Name</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Full Name</label>
                   <input
                     type="text"
                     name="name"
                     required
                     placeholder="John Doe"
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 px-4 text-white outline-none transition-all focus:ring-1"
+                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
                     onFocus={(e) => {
                       e.target.style.borderColor = roleColor;
                       e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
                     }}
                     onBlur={(e) => {
-                      e.target.style.borderColor = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = 'var(--border-color)';
                       e.target.style.boxShadow = 'none';
                     }}
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-text-secondary uppercase tracking-widest ml-1">Email Address</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Email Address</label>
                   <input
                     type="email"
                     name="email"
                     required
                     placeholder="john@company.com"
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 px-4 text-white outline-none transition-all focus:ring-1"
+                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
                     onFocus={(e) => {
                       e.target.style.borderColor = roleColor;
                       e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
                     }}
                     onBlur={(e) => {
-                      e.target.style.borderColor = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = 'var(--border-color)';
                       e.target.style.boxShadow = 'none';
                     }}
                   />
@@ -257,14 +259,14 @@ export default function SignUp() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-text-secondary uppercase tracking-widest ml-1">Password</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Password</label>
                   <input
                     type="password"
                     name="password"
                     required
                     placeholder="••••••••"
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 px-4 text-white outline-none transition-all focus:ring-1"
+                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
                     onFocus={(e) => {
                       setPwFocused(true);
                       e.target.style.borderColor = roleColor;
@@ -272,19 +274,19 @@ export default function SignUp() {
                     }}
                     onBlur={(e) => {
                       setPwFocused(false);
-                      e.target.style.borderColor = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = 'var(--border-color)';
                       e.target.style.boxShadow = 'none';
                     }}
                   />
                   {/* Password strength hints */}
                   {pwFocused && (
-                    <div className="mt-2 p-3 bg-white/5 border border-white/10 rounded-xl space-y-1">
+                    <div className="mt-2 p-3 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl space-y-1">
                       {pwChecks.map((c) => (
                         <div key={c.label} className="flex items-center gap-2 text-xs">
-                          <span style={{ color: c.ok ? '#1aff9c' : '#ff5555' }}>
+                          <span className="font-bold" style={{ color: c.ok ? '#1aff9c' : '#ff5555' }}>
                             {c.ok ? '✓' : '✗'}
                           </span>
-                          <span style={{ color: c.ok ? '#1aff9c' : 'rgba(255,255,255,0.5)' }}>
+                          <span style={{ color: c.ok ? '#1aff9c' : 'var(--text-muted)' }}>
                             {c.label}
                           </span>
                         </div>
@@ -293,20 +295,20 @@ export default function SignUp() {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-text-secondary uppercase tracking-widest ml-1">Confirm Password</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Confirm Password</label>
                   <input
                     type="password"
                     name="confirmPassword"
                     required
                     placeholder="••••••••"
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3.5 px-4 text-white outline-none transition-all focus:ring-1"
+                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
                     onFocus={(e) => {
                       e.target.style.borderColor = roleColor;
                       e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
                     }}
                     onBlur={(e) => {
-                      e.target.style.borderColor = 'rgba(255,255,255,0.1)';
+                      e.target.style.borderColor = 'var(--border-color)';
                       e.target.style.boxShadow = 'none';
                     }}
                   />
@@ -315,10 +317,10 @@ export default function SignUp() {
 
               <button
                 type="submit"
-                className="w-full font-bold py-4 rounded-2xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg mt-4"
+                className="w-full font-bold py-4 rounded-2xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg mt-4 cursor-pointer"
                 style={{ 
                   backgroundColor: roleColor,
-                  color: '#06200f', // Dark text as requested
+                  color: selectedRole === 'manager' ? '#06200f' : '#ffffff',
                   boxShadow: `0 10px 30px ${roleColor}30`
                 }}
               >
@@ -327,7 +329,7 @@ export default function SignUp() {
             </form>
 
             <div className="text-center mt-8">
-              <p className="text-text-secondary text-sm">
+              <p className="text-[var(--text-secondary)] text-sm">
                 Already have an account?{' '}
                 <Link 
                   to="/signin" 
@@ -342,6 +344,7 @@ export default function SignUp() {
         </div>
       </div>
 
+      {/* Font Loader - Syne */}
       <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
     </div>
   );

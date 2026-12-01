@@ -7,9 +7,12 @@ import SignUp from './pages/SignUp'
 import ManagerDashboard from './pages/ManagerDashboard'
 import ClientDashboard from './pages/ClientDashboard'
 import WorkerDashboard from './pages/WorkerDashboard'
+import { useTheme } from './hooks/useTheme'
 import './App.css'
 
 function App() {
+  useTheme(); // Initialize theme on mount
+
   const PrivateRoute = ({ children, allowedRole }) => {
     const role = localStorage.getItem('ft_role');
     const token = localStorage.getItem('access_token');
@@ -20,7 +23,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white">
+    <div className="min-h-screen bg-background text-text-primary">
       <Routes>
         <Route path="/"                    element={<LandingPage />} />
         <Route path="/home"                element={<Home />} />
