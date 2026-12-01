@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import FinanceNetwork from './FinanceNetwork';
+import MoneyMorph from './MoneyMorph';
 import Reveal from './Reveal';
 
 export default function Hero() {
@@ -10,7 +10,7 @@ export default function Hero() {
         <div>
           <Reveal><p className="landing-kicker">Stop chasing receipts. Start tracking money.</p></Reveal>
           <Reveal delay={0.06}>
-            <h1>Simple Tracking with Stronger <em>Finances</em></h1>
+            <h1 aria-label="Simple Tracking with Stronger Finances"><span>Simple Tracking</span><span>with Stronger</span><em>Finances</em></h1>
           </Reveal>
           <Reveal delay={0.12}>
             <p className="landing-hero-copy">Track incoming and outgoing money, upload receipts, and keep managers, clients and workers on the same page, in real time.</p>
@@ -20,7 +20,7 @@ export default function Hero() {
             </div>
           </Reveal>
         </div>
-        <FinanceNetwork />
+        <MoneyMorph />
       </div>
     </section>
   );

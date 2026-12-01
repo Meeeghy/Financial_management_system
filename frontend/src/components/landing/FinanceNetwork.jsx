@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { Eye, UserRound, Wrench } from 'lucide-react';
 
 const CYCLE = 5;
 const SIZE = 160;
 const ROOT_THREE_HALF = Math.sqrt(3) / 2;
-const steps = ['Worker submits', 'Manager verifies', 'Client sees'];
+const steps = [
+  [Wrench, 'Worker submits', 'Adds the expense with a receipt photo'],
+  [UserRound, 'Manager verifies', 'Checks it and stays in control'],
+  [Eye, 'Client sees', 'Sees it live, read-only'],
+];
 const nodes = [
   { x: 0.50, y: 0.53, size: 0.36, tint: 0 },
   { x: 0.17, y: 0.79, size: 0.23, tint: 1 },
@@ -77,7 +82,7 @@ function sampleNodes() {
     drawSymbol(ctx, index);
     const pixels = ctx.getImageData(0, 0, SIZE, SIZE).data;
     const points = [];
-    const count = index === 0 ? 1260 : 580;
+    const count = index === 0 ? 1800 : 900;
     while (points.length < count) {
       const x = Math.random() * SIZE;
       const y = Math.random() * SIZE;
@@ -121,11 +126,12 @@ const trails = routes.map((route) => Array.from({ length: 22 }, (_, index) => cu
 
 export default function FinanceNetwork() {
   const canvasRef = useRef(null);
+  const labels = useRef([]);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const hero = canvas.closest('.landing-hero');
+    const hero = canvas.closest('.landing-problem');
     const ctx = canvas.getContext('2d');
     if (!ctx || !hero) return;
     const particles = sampleNodes();
@@ -146,6 +152,9 @@ export default function FinanceNetwork() {
     let pitch = 0;
     let stage = 0;
     let visible = false;
+    let lightMode = false;
+    let slowFor = 0;
+    let density = 1;
 
     function paint(still = false) {
       const seconds = still ? 0 : time;
@@ -160,11 +169,22 @@ export default function FinanceNetwork() {
       const arrival = still ? 0 : Math.exp(-Math.pow((motion - 0.76) / 0.14, 2));
       const alpha = still ? 1 : 1 - scroll * 0.82;
       const rotation = still ? 0 : tilt + scroll * 0.92;
-      const scale = desktop.matches ? 1.55 : 1.19;
+      const scale = desktop.matches ? 2.15 : 1.45;
       const horizontal = (width - side) / 2;
       const vertical = (height - side) / 2;
       const buckets = palette.map(() => [new Path2D(), new Path2D(), new Path2D()]);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, width, height);
+      if (lightMode) {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, width, height);
+      }
+      const glow = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, side * 0.57);
+      glow.addColorStop(0, palette[2]);
+      glow.addColorStop(1, 'transparent');
+      ctx.globalAlpha = alpha * (0.13 + Math.sin(seconds * 2) * 0.035);
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
 
       ctx.fillStyle = palette[2];
       ctx.globalAlpha = alpha * 0.35;
@@ -174,12 +194,25 @@ export default function FinanceNetwork() {
 
       nodes.forEach((node, nodeIndex) => {
         const points = particles[nodeIndex];
-        const count = desktop.matches ? points.length : nodeIndex === 0 ? 590 : 270;
-        const glow = route.to === nodeIndex ? arrival : 0;
+        const count = Math.floor((desktop.matches ? points.length : nodeIndex === 0 ? 880 : 440) * density);
+        const glow = route.to === nodeIndex ? arrival : stage + 1 === nodeIndex ? 0.20 : 0;
         const wobble = still ? 0 : Math.sin(seconds * 0.9 + nodeIndex) * 0.008;
-        const nodeX = horizontal + node.x * side;
-        const nodeY = vertical + (node.y + wobble) * side;
-        const yaw = rotation + (nodeIndex === 0 ? Math.sin(seconds * 0.75) * 0.50 : 0);
+        const planeX = node.x - 0.5;
+        const planeY = node.y - 0.5;
+        const nodeDepth = planeX * Math.sin(rotation) * 0.22 + planeY * Math.sin(pitch) * 0.18;
+        const projection = 1 / (1 - nodeDepth);
+        const nodeX = width / 2 + planeX * side * Math.cos(rotation * 0.48) * projection;
+        const nodeY = height / 2 + (planeY + wobble) * side * projection;
+        if (nodeIndex && labels.current[nodeIndex - 1]) {
+          const label = labels.current[nodeIndex - 1];
+          const direction = nodeIndex === 3 ? -1 : 1;
+          const extent = node.size * side * 0.46 + 5;
+          const labelX = nodeX + direction * extent;
+          const verticalOffset = nodeIndex === 1 ? -15 : nodeIndex === 3 ? 48 : 0;
+          label.style.setProperty('--node-x', `${labelX}px`);
+          label.style.setProperty('--node-y', `${Math.min(height - 26, nodeY + verticalOffset)}px`);
+        }
+        const yaw = rotation + (nodeIndex === 0 ? seconds * Math.PI / 6 : 0);
         const cos = Math.cos(yaw);
         const sin = Math.sin(yaw);
         const pitchCos = Math.cos(still ? 0 : pitch);
@@ -222,19 +255,28 @@ export default function FinanceNetwork() {
       });
 
       if (!still) {
+        ctx.beginPath();
         for (let index = 0; index < 80; index++) {
           const progress = motion * 1.55 - index / 147;
           if (progress <= 0 || progress >= 1) continue;
           const [x, y] = curve(route, progress);
           const spread = Math.sin(Math.PI * progress) * side * 0.022;
+          const [oldX, oldY] = curve(route, Math.max(0, progress - 0.038));
           const sway = index * 2.4 + seconds * 3;
           const tint = index % 10 === 0 ? 3 : index % 4 === 0 ? 0 : 2;
-          triangle(buckets[tint][2], horizontal + x * side + Math.sin(sway) * spread,
-            vertical + y * side + Math.cos(sway) * spread, scale * 1.25, sway);
+          const screenX = horizontal + x * side + Math.sin(sway) * spread;
+          const screenY = vertical + y * side + Math.cos(sway) * spread;
+          ctx.moveTo(horizontal + oldX * side + Math.sin(sway) * spread, vertical + oldY * side + Math.cos(sway) * spread);
+          ctx.lineTo(screenX, screenY);
+          triangle(buckets[tint][2], screenX, screenY, scale * 1.55, sway);
         }
+        ctx.globalAlpha = 0.27 * alpha;
+        ctx.strokeStyle = palette[2];
+        ctx.stroke();
       }
 
-      const brightness = [0.33, 0.58, 0.93];
+      ctx.globalCompositeOperation = lightMode ? 'multiply' : 'lighter';
+      const brightness = lightMode ? [0.2, 0.45, 0.82] : [0.24, 0.56, 1];
       buckets.forEach((paths, tint) => {
         ctx.fillStyle = palette[tint];
         paths.forEach((path, level) => {
@@ -247,7 +289,12 @@ export default function FinanceNetwork() {
 
     function tick(now) {
       frame = 0;
-      if (last) time += Math.min((now - last) / 1000, 0.05);
+      if (last) {
+        const gap = now - last;
+        time += Math.min(gap / 1000, 0.08);
+        slowFor = gap > 25 ? slowFor + gap : 0;
+        if (slowFor >= 2000) density = 0.7;
+      }
       last = now;
       tilt += ((pointer.active ? (pointer.x / width - 0.5) * 0.42 : 0) - tilt) * 0.06;
       pitch += ((pointer.active ? (0.5 - pointer.y / height) * 0.35 : 0) - pitch) * 0.06;
@@ -262,6 +309,7 @@ export default function FinanceNetwork() {
         cancelAnimationFrame(frame);
         frame = 0;
         last = 0;
+        slowFor = 0;
       }
     }
 
@@ -285,6 +333,7 @@ export default function FinanceNetwork() {
     }
 
     function updatePalette() {
+      lightMode = document.documentElement.classList.contains('light');
       const style = getComputedStyle(canvas);
       palette = ['--lp-amber', '--lp-bone', '--lp-accent', '--lp-teal'].map((name) => style.getPropertyValue(name).trim());
       if (side) paint(reduced.matches);
@@ -340,9 +389,12 @@ export default function FinanceNetwork() {
   return (
     <figure className="landing-network">
       <canvas ref={canvasRef} aria-hidden="true" />
-      <figcaption className="landing-network-caption">
-        {steps.map((step, index) => (
-          <span key={step} data-active={index === active}><b aria-hidden="true">0{index + 1}</b> {step}</span>
+      <figcaption className="landing-network-labels">
+        {steps.map(([Icon, title, copy], index) => (
+          <div className="landing-network-chip" key={title} ref={(element) => { labels.current[index] = element; }} data-active={index === active}>
+            <strong><Icon size={13} aria-hidden="true" /> 0{index + 1} {title}</strong>
+            <span>{copy}</span>
+          </div>
         ))}
       </figcaption>
     </figure>

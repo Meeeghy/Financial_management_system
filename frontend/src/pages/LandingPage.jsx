@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MotionConfig, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import ThemeToggle from '../components/ThemeToggle';
-import logo from '../assets/logo.svg';
+import Logo from '../components/landing/Logo';
+import Marquee from '../components/landing/Marquee';
 import Hero from '../components/landing/Hero';
 import ProblemSection from '../components/landing/ProblemSection';
 import HowItWorks from '../components/landing/HowItWorks';
@@ -25,7 +26,7 @@ export default function LandingPage() {
         <header className={`landing-header${scrolled ? ' is-scrolled' : ''}`}>
           <motion.div className="landing-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
           <nav className="landing-shell landing-nav" aria-label="Main navigation">
-            <Link to="/" className="landing-logo"><img src={logo} alt="Finance Tracker" /></Link>
+            <Link to="/" className="landing-logo"><Logo /></Link>
             <div className="landing-section-links">
               <a href="#how-it-works">How it works</a>
               <a href="#features">Features</a>
@@ -40,6 +41,7 @@ export default function LandingPage() {
         </header>
         <main>
           <Hero />
+          <Marquee />
           <div className="landing-after-hero">
             <ParticleBackground />
             <ProblemSection />
