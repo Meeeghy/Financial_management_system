@@ -1,0 +1,39 @@
+.dala-theme {
+  --lp-void: #000000;
+  --lp-bone: #ffffff;
+  --lp-ash: #9a9a9a;
+  --lp-mist: #bdbdbd;
+  --lp-accent: #8052ff;
+  --lp-amber: #ffb829;
+  --lp-teal: #15846e;
+  --lp-on-accent: #ffffff;
+  --role-manager: var(--lp-accent);
+  --role-client: #38bdf8;
+  --role-worker: var(--lp-amber);
+  background: var(--lp-void);
+  color: var(--lp-bone);
+  font-family: Inter, system-ui, sans-serif;
+}
+.light .dala-theme {
+  --lp-void: #ffffff;
+  --lp-bone: #000000;
+  --lp-ash: #595959;
+  --lp-mist: #444444;
+  --lp-amber: #935a00;
+  --lp-teal: #0c6b59;
+  --role-manager: #6036d4;
+  --role-client: #006a9c;
+}
+.landing-page-specks { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.landing-page-specks span {
+  position: absolute;
+  width: var(--speck-size);
+  aspect-ratio: 1;
+  background: var(--speck-color);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0.14;
+  animation: landing-speck-drift 19s ease-in-out var(--speck-delay) infinite alternate;
+}
+@keyframes landing-speck-drift {
+  to { transform: translate(var(--speck-drift), -24px) rotate(110deg); }
+}

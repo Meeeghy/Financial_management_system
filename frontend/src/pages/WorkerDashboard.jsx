@@ -1,3 +1,4 @@
+import Logo from '../components/Logo';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMe, signOut } from '../services/auth';
@@ -324,7 +325,7 @@ export default function WorkerDashboard() {
       {/* NAVBAR */}
       <nav className="flex items-center justify-between px-6 md:px-10 py-5 bg-[var(--nav-bg)] backdrop-blur-md sticky top-0 z-50 border-b border-[var(--border-color)]">
         <Link to="/" className="flex items-center group">
-          <img src="/src/assets/logo.svg" alt="FinanceTracker" className="h-9 w-auto" style={{ overflow: 'visible', width: 'auto' }} />
+          <Logo wordmark className="h-9 w-auto" />
         </Link>
         <div className="flex items-center gap-6">
           <button className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all text-sm font-medium">

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --logo-finance: #8052ff;
+  --logo-tracker: #ffffff;
   --bg-primary: #0a0a0f;
   --bg-secondary: #12121e;
   --bg-card: #12121e;
@@ -39,6 +41,7 @@
 }
 
 .light {
+  --logo-tracker: #0f172a;
   --bg-primary: #f8fafc;
   --bg-secondary: #ffffff;
   --bg-card: #ffffff;

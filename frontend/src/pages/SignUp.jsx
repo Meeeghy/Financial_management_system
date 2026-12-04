@@ -1,12 +1,23 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, UserPlus, User, Eye, Wrench, ChevronLeft, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, ChevronLeft, Eye, Loader2, UserRound, Wrench, X } from 'lucide-react';
 import { signUp } from '../services/auth';
-import ThemeToggle from '../components/ThemeToggle';
+import AuthLayout from '../components/auth/AuthLayout';
+import AuthField from '../components/auth/AuthField';
+
+const roles = [
+  { id: 'manager', label: 'Manager', Icon: UserRound, shape: 'person', caption: 'Create projects and control every access.' },
+  { id: 'client', label: 'Client', Icon: Eye, shape: 'eye', caption: 'Follow every payment in real time.' },
+  { id: 'worker', label: 'Worker', Icon: Wrench, shape: 'wrench', caption: 'Submit expenses in seconds.' },
+];
+const shapes = ['coin', ...roles.map(({ shape }) => shape)];
+const coinTokens = ['--lp-accent', '--lp-accent', '--lp-accent'];
+const roleTokens = Object.fromEntries(roles.map(({ id }) => [id, [`--role-${id}`, `--role-${id}`, '--lp-accent']]));
 
 export default function SignUp() {
   const [step, setStep] = useState(1);
   const [selectedRole, setSelectedRole] = useState(null);
+  const [previewRole, setPreviewRole] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -18,29 +29,17 @@ export default function SignUp() {
   const [pwFocused, setPwFocused] = useState(false);
   const navigate = useNavigate();
 
-  const roles = [
-    { id: 'manager', label: 'MANAGER', icon: User, color: '#1aff9c' },
-    { id: 'client', label: 'CLIENT', icon: Eye, color: '#378ADD' },
-    { id: 'worker', label: 'WORKER', icon: Wrench, color: '#EF9F27' },
-  ];
-
-  const currentRoleData = selectedRole ? roles.find(r => r.id === selectedRole) : null;
-  
-  // Dynamic Role Theme Color
-  const roleColor = currentRoleData ? currentRoleData.color : '#333';
-  const buttonTextColor = selectedRole === 'manager' ? '#06200f' : '#ffffff';
-
-  const handleRoleSelect = (roleId) => setSelectedRole(roleId);
-
   const handleContinue = () => {
     if (selectedRole) {
       setError('');
+      setPreviewRole(selectedRole);
       setStep(2);
     }
   };
 
   const handleBack = () => {
     setError('');
+    setPreviewRole(null);
     setStep(1);
   };
 
@@ -80,272 +79,63 @@ export default function SignUp() {
     }
   };
 
-  const CurrentRoleIcon = currentRoleData ? currentRoleData.icon : null;
+
+  const currentRole = roles.find(({ id }) => selectedRole === id);
+  const preview = roles.find(({ id }) => previewRole === id);
 
   return (
-    <div className="min-h-screen bg-background text-[var(--text-primary)] flex flex-col relative overflow-hidden font-inter">
-      {/* Navbar */}
-      <nav className="relative z-20 flex items-center justify-between px-6 md:px-10 py-5">
-        <Link to="/" className="flex items-center">
-          <img src="/src/assets/logo.svg" alt="Finance Tracker" className="h-10 w-auto" style={{ overflow: 'visible', width: 'auto' }} />
-        </Link>
-        <ThemeToggle />
-      </nav>
-
-      {/* Dynamic background radial glow */}
-      <div 
-        className="absolute w-[600px] h-[600px] rounded-full blur-[120px] -z-10 pointer-events-none transition-colors duration-700 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ backgroundColor: `${roleColor}15` }}
-      ></div>
-
-      {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center p-4 relative z-10">
-        {/* Back to home */}
-        <Link
-          to="/"
-          className="absolute top-0 left-6 flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm transition-colors duration-200"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back
-        </Link>
-
-        <div className="w-full max-w-2xl bg-[var(--bg-secondary)] backdrop-blur-xl border border-[var(--border-color)] rounded-3xl shadow-2xl overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"></div>
-
-          {/* ── STEP 1: ROLE SELECTION ── */}
-          <div className={`transition-all duration-500 transform ${step === 1 ? 'translate-x-0 opacity-100 p-8 md:p-12' : '-translate-x-full opacity-0 h-0 p-0 overflow-hidden'}`}>
-            <div className="flex flex-col items-center mb-10">
-              <div 
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 shadow-lg transition-all duration-500"
-                style={{ 
-                  backgroundColor: `${roleColor}25`,
-                  color: roleColor,
-                  boxShadow: `0 8px 24px ${roleColor}20`
-                }}
-              >
-                <UserPlus className="w-6 h-6" />
-              </div>
-              <h1 className="text-4xl font-bold mb-2 text-center" style={{ fontFamily: 'Syne, sans-serif' }}>
-                Create your account
-              </h1>
-              <p className="text-[var(--text-secondary)]">Choose your role to get started</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {roles.map((role) => {
-                const RoleIcon = role.icon;
-                const isSelected = selectedRole === role.id;
-                return (
-                  <button
-                    key={role.id}
-                    onClick={() => handleRoleSelect(role.id)}
-                    className={`flex flex-col items-center justify-center p-8 rounded-2xl border bg-[var(--input-bg)] transition-all duration-300 group cursor-pointer
-                      ${isSelected ? 'scale-105' : 'border-[var(--border-color)] hover:border-[var(--text-secondary)]'}
-                    `}
-                    style={{
-                      borderColor: isSelected ? role.color : '',
-                      boxShadow: isSelected ? `0 0 25px ${role.color}30` : '',
-                      color: isSelected ? role.color : ''
-                    }}
-                  >
-                    <div className="mb-4">
-                      <RoleIcon 
-                        size={48} 
-                        className="transition-colors duration-300"
-                        style={{ color: isSelected ? role.color : 'var(--text-muted)' }} 
-                      />
-                    </div>
-                    <span 
-                      className="font-bold tracking-widest text-sm transition-colors duration-300"
-                      style={{ color: isSelected ? role.color : 'var(--text-muted)' }}
-                    >
-                      {role.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={handleContinue}
-              disabled={!selectedRole}
-              className="w-full py-4 rounded-2xl font-bold transition-all duration-500 flex items-center justify-center space-x-2 cursor-pointer"
-              style={{ 
-                backgroundColor: roleColor,
-                color: selectedRole ? buttonTextColor : 'rgba(255,255,255,0.2)',
-                cursor: selectedRole ? 'pointer' : 'not-allowed',
-                opacity: selectedRole ? 1 : 0.5,
-                boxShadow: selectedRole ? `0 10px 30px ${roleColor}40` : ''
-              }}
-            >
-              <span>Continue</span>
-              <ArrowRight className="w-5 h-5" />
+    <AuthLayout alternate={{ to: '/signin', label: 'Sign in' }} role={selectedRole} shapes={shapes}
+      shape={preview?.shape || 'coin'} colorTokens={preview ? roleTokens[preview.id] : coinTokens}
+      caption={preview?.caption || 'Pick the role that fits your work.'}>
+      {step === 1 ? (
+        <>
+          <h1>Create your <em>account.</em></h1>
+          <p className="auth-intro">Choose your role to get started.</p>
+          <div className="auth-roles" role="group" aria-label="Choose a role">
+            {roles.map(({ id, label, Icon }) => (
+              <button type="button" key={id} className="auth-role" data-role={id} aria-pressed={selectedRole === id}
+                onClick={() => { setSelectedRole(id); setPreviewRole(id); }}>
+                <span className="auth-role-icon" aria-hidden="true">
+                  <Icon size={34} />
+                  {selectedRole === id && <Check size={14} className="auth-role-check" />}
+                </span>
+                <span className="auth-role-name">{label}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="auth-primary" onClick={handleContinue} disabled={!selectedRole}>
+            Continue <ArrowRight size={17} />
+          </button>
+        </>
+      ) : (
+        <>
+          <button type="button" className="auth-step-back auth-ghost" onClick={handleBack}><ChevronLeft size={17} /> Change role</button>
+          <h1 className="auth-role-heading"><currentRole.Icon size={30} aria-hidden="true" /> <span>{currentRole.label} <em>account</em></span></h1>
+          <p className="auth-intro">Please fill in your details to join.</p>
+          {error && <p className="auth-error" role="alert"><AlertCircle size={17} />{error}</p>}
+          <form className="auth-form auth-form-grid" onSubmit={handleSubmit}>
+            <AuthField id="signup-name" label="Full name" name="name" autoComplete="name" required
+              value={formData.name} onChange={handleChange} placeholder="John Doe" />
+            <AuthField id="signup-email" label="Email address" name="email" type="email" autoComplete="email" required
+              value={formData.email} onChange={handleChange} placeholder="john@company.com" />
+            <AuthField id="signup-password" label="Password" name="password" type="password" autoComplete="new-password" required
+              value={formData.password} onChange={handleChange} onFocus={() => setPwFocused(true)} onBlur={() => setPwFocused(false)}
+              aria-describedby={pwFocused ? 'signup-password-checks' : undefined}>
+              {pwFocused && <ul className="auth-password-checks" id="signup-password-checks">
+                {pwChecks.map(({ label, ok }) => <li key={label} data-valid={ok}>
+                  {ok ? <Check size={13} aria-label="Met" /> : <X size={13} aria-label="Not met" />}{label}
+                </li>)}
+              </ul>}
+            </AuthField>
+            <AuthField id="signup-confirm" label="Confirm password" name="confirmPassword" type="password"
+              autoComplete="new-password" required value={formData.confirmPassword} onChange={handleChange} />
+            <button type="submit" className="auth-primary" disabled={loading}>
+              {loading ? <><Loader2 className="auth-spinner" size={18} /> Creating account</> : <>Create account <ArrowRight size={17} /></>}
             </button>
-          </div>
-
-          {/* ── STEP 2: FILL DETAILS ── */}
-          <div className={`transition-all duration-500 transform ${step === 2 ? 'translate-x-0 opacity-100 p-8 md:p-12' : 'translate-x-full opacity-0 h-0 p-0 overflow-hidden'}`}>
-            <div className="relative mb-10">
-              <button 
-                onClick={handleBack}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-full transition-all cursor-pointer"
-                style={{ color: roleColor }}
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              <div className="flex flex-col items-center">
-                <div className="flex items-center space-x-3 mb-2">
-                  {selectedRole && (
-                    <>
-                      <CurrentRoleIcon className="w-8 h-8" style={{ color: roleColor }} />
-                      <h2 className="text-3xl font-bold capitalize" style={{ fontFamily: 'Syne, sans-serif', color: roleColor }}>
-                        {selectedRole} account
-                      </h2>
-                    </>
-                  )}
-                </div>
-                <p className="text-[var(--text-secondary)] text-sm">Please fill in your details to join</p>
-              </div>
-            </div>
-
-            {error && (
-              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 text-sm animate-shake">
-                <AlertCircle className="w-5 h-5 shrink-0" />
-                <p>{error}</p>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Full Name</label>
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    placeholder="John Doe"
-                    onChange={handleChange}
-                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
-                    onFocus={(e) => {
-                      e.target.style.borderColor = roleColor;
-                      e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = 'var(--border-color)';
-                      e.target.style.boxShadow = 'none';
-                    }}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Email Address</label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="john@company.com"
-                    onChange={handleChange}
-                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
-                    onFocus={(e) => {
-                      e.target.style.borderColor = roleColor;
-                      e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = 'var(--border-color)';
-                      e.target.style.boxShadow = 'none';
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Password</label>
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    placeholder="••••••••"
-                    onChange={handleChange}
-                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
-                    onFocus={(e) => {
-                      setPwFocused(true);
-                      e.target.style.borderColor = roleColor;
-                      e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
-                    }}
-                    onBlur={(e) => {
-                      setPwFocused(false);
-                      e.target.style.borderColor = 'var(--border-color)';
-                      e.target.style.boxShadow = 'none';
-                    }}
-                  />
-                  {/* Password strength hints */}
-                  {pwFocused && (
-                    <div className="mt-2 p-3 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl space-y-1">
-                      {pwChecks.map((c) => (
-                        <div key={c.label} className="flex items-center gap-2 text-xs">
-                          <span className="font-bold" style={{ color: c.ok ? '#1aff9c' : '#ff5555' }}>
-                            {c.ok ? '✓' : '✗'}
-                          </span>
-                          <span style={{ color: c.ok ? '#1aff9c' : 'var(--text-muted)' }}>
-                            {c.label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-widest ml-1">Confirm Password</label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    required
-                    placeholder="••••••••"
-                    onChange={handleChange}
-                    className="w-full bg-[var(--input-bg)] border border-[var(--input-border)] rounded-xl py-3.5 px-4 text-[var(--text-primary)] outline-none transition-all focus:ring-1"
-                    onFocus={(e) => {
-                      e.target.style.borderColor = roleColor;
-                      e.target.style.boxShadow = `0 0 0 4px ${roleColor}33`;
-                    }}
-                    onBlur={(e) => {
-                      e.target.style.borderColor = 'var(--border-color)';
-                      e.target.style.boxShadow = 'none';
-                    }}
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full font-bold py-4 rounded-2xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg mt-4 cursor-pointer"
-                style={{ 
-                  backgroundColor: roleColor,
-                  color: selectedRole === 'manager' ? '#06200f' : '#ffffff',
-                  boxShadow: `0 10px 30px ${roleColor}30`
-                }}
-              >
-                Create account
-              </button>
-            </form>
-
-            <div className="text-center mt-8">
-              <p className="text-[var(--text-secondary)] text-sm">
-                Already have an account?{' '}
-                <Link 
-                  to="/signin" 
-                  className="font-semibold hover:underline"
-                  style={{ color: roleColor }}
-                >
-                  Sign in
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Font Loader - Syne */}
-      <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-    </div>
+          </form>
+        </>
+      )}
+      <p className="auth-switch">Already have an account? <Link to="/signin" className="auth-inline">Sign in</Link></p>
+    </AuthLayout>
   );
 }

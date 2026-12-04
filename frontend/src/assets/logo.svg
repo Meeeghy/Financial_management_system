@@ -1,17 +1,18 @@
 <svg width="250" height="40" viewBox="0 0 250 40" fill="none" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+  <style>@media (prefers-color-scheme: light) { .logo-tracker { fill: #0f172a; } }</style>
   <!-- Icon Part -->
   <g transform="translate(0, 0)">
-    <circle cx="20" cy="20" r="18" stroke="#1aff9c" stroke-width="1.5" fill="#1aff9c" fill-opacity="0.06"/>
-    <circle cx="20" cy="20" r="13" stroke="#1aff9c" stroke-width="1" stroke-opacity="0.35"/>
-    <text x="20" y="21" dominant-baseline="central" text-anchor="middle" fill="#1aff9c" font-family="Syne, sans-serif" font-weight="800" font-size="16">$</text>
-    <line x1="20" y1="2" x2="20" y2="5" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-    <line x1="20" y1="35" x2="20" y2="38" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-    <line x1="2" y1="20" x2="5" y2="20" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
-    <line x1="35" y1="20" x2="38" y2="20" stroke="#1aff9c" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="20" cy="20" r="18" stroke="#8052ff" stroke-width="1.5" fill="#8052ff" fill-opacity="0.06"/>
+    <circle cx="20" cy="20" r="13" stroke="#8052ff" stroke-width="1" stroke-opacity="0.35"/>
+    <text x="20" y="21" dominant-baseline="central" text-anchor="middle" fill="#8052ff" font-family="Syne, sans-serif" font-weight="800" font-size="16">$</text>
+    <line x1="20" y1="2" x2="20" y2="5" stroke="#8052ff" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="20" y1="35" x2="20" y2="38" stroke="#8052ff" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="2" y1="20" x2="5" y2="20" stroke="#8052ff" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="35" y1="20" x2="38" y2="20" stroke="#8052ff" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
   </g>
   
   <!-- Wordmark Part -->
   <text x="50" y="24" font-family="Syne, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.02em">
-    <tspan fill="#1aff9c">Finance</tspan><tspan fill="#ffffff">Tracker</tspan>
+    <tspan fill="#8052ff">Finance</tspan><tspan class="logo-tracker" fill="#ffffff">Tracker</tspan>
   </text>
 </svg>
